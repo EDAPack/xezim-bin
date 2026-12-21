@@ -103,6 +103,15 @@ export CARGO_TARGET_DIR="$WORK_DIR/target"
 # that the variable is set). The release build never runs those tests.
 export XEZIM_UVM_DIR="$WORK_DIR/no-test-uvm"
 
+# --- C toolchain and linker -------------------------------------------------
+# Since 0.11.6 upstream's .cargo/config.toml selects clang, llvm-ar/-ranlib and
+# (on x86_64 Linux) a clang+lld linker script. The manylinux images have none of
+# these and Xcode has no llvm-ar, so use the platform's own tools instead.
+# Variables already in the environment win over cargo's config `[env]` and
+# `[target.*]` tables, so no upstream file needs patching.
+export CC="${CC:-cc}" CXX="${CXX:-c++}" AR="${AR:-ar}" RANLIB="${RANLIB:-ranlib}"
+export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$CC"
+
 # --- memfd_create shim for glibc < 2.27 (manylinux2014) ----------------------
 # xezim's FST writer calls libc::memfd_create, a glibc 2.27 symbol, so the link
 # fails on manylinux2014 (glibc 2.17). Supply it from a static archive that
